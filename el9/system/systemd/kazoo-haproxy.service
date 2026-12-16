@@ -1,10 +1,11 @@
 # /usr/lib/systemd/system/kazoo-haproxy.service
 [Unit]
 Description=HAProxy Load Balancer Configured for Kazoo
-After=syslog.target network.target
+After=network-online.target
 Wants=network-online.target
 
 [Service]
+Type=notify
 LimitNOFILE=65536
 EnvironmentFile=-/etc/sysconfig/haproxy
 Environment="CONFIG=/etc/kazoo/haproxy/haproxy.cfg" "PIDFILE=/run/kazoo-haproxy.pid" "CFGDIR=/etc/kazoo/haproxy/conf.d"
@@ -14,7 +15,8 @@ ExecReload=/usr/sbin/haproxy -f $CONFIG -f $CFGDIR -c -q $OPTIONS
 ExecReload=/bin/kill -USR2 $MAINPID
 KillMode=mixed
 SuccessExitStatus=143
-Type=notify
+Restart=on-failure
+RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target
